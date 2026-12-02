@@ -12,12 +12,16 @@ class EnsureIsAdmin
     {
         $usuario = $request->user();
 
-        if (! $usuario || ! $usuario->esAdministrador()) {
+        // Se revisa en cada petición: si a un admin se le quita el rol o se le
+        // desactiva, pierde el acceso de inmediato aunque tenga sesión abierta.
+        if (! $usuario || ! $usuario->activo || ! $usuario->esAdministrador()) {
             auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return redirect()
                 ->route('login')
-                ->withErrors(['usuario' => 'Solo administradores pueden acceder a este panel.']);
+                ->withErrors(['usuario' => 'Solo administradores activos pueden acceder a este panel.']);
         }
 
         return $next($request);

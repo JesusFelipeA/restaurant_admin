@@ -20,6 +20,7 @@
             <label class="block text-sm font-semibold mb-1.5">Contraseña</label>
             <input name="password" type="password"
                    class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition">
+            <p class="mt-1 text-xs text-muted">Mínimo 10 caracteres, con letras y números.</p>
         </div>
         <div>
             <label class="block text-sm font-semibold mb-1.5">Rol</label>
