@@ -20,7 +20,12 @@
         @endif
 
         <div class="min-w-0 flex-1 leading-tight">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Barbacoa 039</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent truncate">
+                Barbacoa 039
+                @if ($usuarioActual->sucursal)
+                    · {{ $usuarioActual->sucursal->nombre }}
+                @endif
+            </p>
             <p class="font-extrabold truncate">@yield('title', 'Mesas')</p>
         </div>
 

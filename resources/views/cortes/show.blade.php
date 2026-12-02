@@ -59,7 +59,7 @@
                 <x-brand-mark class="w-11 h-11" />
                 <div>
                     <p class="font-extrabold">Barbacoa <span class="text-accent">039</span></p>
-                    <p class="text-[11px] uppercase tracking-[0.18em] text-white/50">Corte de caja</p>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-white/50">Corte de caja · {{ $corte->sucursal?->nombre ?? 'Todas las sucursales' }}</p>
                 </div>
             </div>
             <p class="relative mt-5 text-sm text-white/60">Total del corte</p>
@@ -86,6 +86,7 @@
                 <div class="flex justify-between"><dt class="text-muted">Fecha del corte</dt><dd class="font-semibold tabular">{{ $corte->fecha->format('d/m/Y') }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Número de ventas</dt><dd class="font-semibold tabular">{{ $corte->numero_ventas }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Ticket promedio</dt><dd class="font-semibold tabular">${{ number_format($corte->numero_ventas ? $totalCorte / $corte->numero_ventas : 0, 2) }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-muted">Sucursal</dt><dd class="font-semibold text-right">{{ $corte->sucursal?->nombre ?? 'Todas' }}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-muted">Generado por</dt><dd class="font-semibold text-right">{{ $corte->usuario->nombre ?? '—' }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Registrado</dt><dd class="font-semibold tabular">{{ $corte->created_at?->format('d/m/Y H:i') ?? '—' }}</dd></div>
             </dl>

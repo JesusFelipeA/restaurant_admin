@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Database\Factories\UsuarioFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -17,7 +19,8 @@ use Illuminate\Notifications\Notifiable;
  */
 class Usuario extends Authenticatable
 {
-    use Notifiable;
+    /** @use HasFactory<UsuarioFactory> */
+    use HasFactory, Notifiable;
 
     protected $table = 'usuarios';
 
@@ -26,6 +29,7 @@ class Usuario extends Authenticatable
         'usuario',
         'password_hash',
         'rol_id',
+        'sucursal_id',
         'activo',
     ];
 
@@ -38,6 +42,7 @@ class Usuario extends Authenticatable
     {
         return [
             'activo' => 'boolean',
+            'sucursal_id' => 'integer',
         ];
     }
 
@@ -53,6 +58,14 @@ class Usuario extends Authenticatable
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Rol::class, 'rol_id');
+    }
+
+    /**
+     * Sucursal donde trabaja. Un administrador sin sucursal es administrador general.
+     */
+    public function sucursal(): BelongsTo
+    {
+        return $this->belongsTo(Sucursal::class, 'sucursal_id');
     }
 
     public function ordenes(): HasMany
@@ -80,5 +93,30 @@ class Usuario extends Authenticatable
     public function puedeAtenderMesas(): bool
     {
         return in_array($this->rol?->nombre, self::ROLES_ATENCION_MESAS, true);
+    }
+
+    /**
+     * Administrador sin sucursal asignada: ve y administra todas las sucursales.
+     */
+    public function esAdministradorGeneral(): bool
+    {
+        return $this->esAdministrador() && $this->sucursal_id === null;
+    }
+
+    /**
+     * Si su sucursal está activa. El personal de una sucursal desactivada no puede entrar.
+     */
+    public function trabajaEnSucursalActiva(): bool
+    {
+        return $this->sucursal_id === null || (bool) $this->sucursal?->activa;
+    }
+
+    /**
+     * Si el usuario puede ver u operar registros de una sucursal.
+     * Un usuario sin sucursal (administrador general) puede operar en todas.
+     */
+    public function puedeOperarEnSucursal(?int $sucursalId): bool
+    {
+        return $this->sucursal_id === null || $this->sucursal_id === $sucursalId;
     }
 }

@@ -7,7 +7,9 @@
 
 @auth
 @php
-    $cuentasPendientes = \App\Models\Orden::where('estado', 'CUENTA_SOLICITADA')->count();
+    $sucursalActiva = app(\App\Services\SucursalActiva::class);
+    $sucursalActual = $sucursalActiva->sucursal();
+    $cuentasPendientes = \App\Models\Orden::deSucursal($sucursalActual?->id)->where('estado', 'CUENTA_SOLICITADA')->count();
     $links = [
         ['route' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'grid'],
         ['route' => 'cobros.index', 'label' => 'Cuentas por cobrar', 'icon' => 'cash', 'badge' => $cuentasPendientes],
@@ -18,6 +20,9 @@
         ['route' => 'productos.index', 'label' => 'Productos', 'icon' => 'box'],
         ['route' => 'usuarios.index', 'label' => 'Usuarios', 'icon' => 'users'],
     ];
+    if ($sucursalActiva->puedeCambiar()) {
+        $links[] = ['route' => 'sucursales.index', 'label' => 'Sucursales', 'icon' => 'store'];
+    }
     $icons = [
         'grid' => 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z',
         'chart' => 'M4 20V10m6 10V4m6 16v-7',
@@ -27,6 +32,7 @@
         'tag' => 'M4 4h7l9 9-7 7-9-9V4Zm4 4h.01',
         'box' => 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
         'users' => 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 3-5 6-5s6 2 6 5m2-5c3 0 6 2 6 5',
+        'store' => 'M3 9 4.5 4h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6',
     ];
     $usuarioActual = auth()->user();
 @endphp
@@ -54,6 +60,38 @@
             <button type="button" onclick="toggleSidebar(false)" class="lg:hidden w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center" aria-label="Cerrar menú">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
+        </div>
+
+        {{-- Sucursal con la que se trabaja --}}
+        <div class="relative mx-3 mb-3">
+            @if ($sucursalActiva->puedeCambiar())
+                <form method="POST" action="{{ route('sucursal-activa.update') }}">
+                    @csrf
+                    <label for="selectorSucursal" class="block px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">Sucursal</label>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons['store'] }}"/></svg>
+                        <select id="selectorSucursal" name="sucursal_id" onchange="this.form.submit()"
+                                class="w-full appearance-none rounded-xl bg-white/[0.08] border border-white/10 pl-9 pr-9 py-2.5 min-h-[44px] text-sm font-semibold text-white focus:outline-none focus:ring-4 focus:ring-accent/25 cursor-pointer">
+                            <option value="" class="text-ink">Todas las sucursales</option>
+                            @foreach (\App\Models\Sucursal::orderBy('nombre')->get() as $opcionSucursal)
+                                <option value="{{ $opcionSucursal->id }}" class="text-ink" @selected($sucursalActual?->id === $opcionSucursal->id)>
+                                    {{ $opcionSucursal->nombre }}{{ $opcionSucursal->activa ? '' : ' (inactiva)' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                    <noscript><button type="submit" class="mt-2 btn btn-secondary w-full">Cambiar</button></noscript>
+                </form>
+            @elseif ($sucursalActual)
+                <div class="flex items-center gap-2.5 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2.5">
+                    <svg class="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons['store'] }}"/></svg>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35 leading-none mb-1">Sucursal</p>
+                        <p class="text-sm font-semibold truncate">{{ $sucursalActual->nombre }}</p>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <p class="relative px-6 mt-2 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">Menú</p>
@@ -119,7 +157,9 @@
                 </button>
 
                 <div class="min-w-0 flex-1">
-                    <p class="lg:hidden text-[11px] font-bold uppercase tracking-[0.16em] text-primary leading-none mb-1">Barbacoa 039</p>
+                    <p class="lg:hidden text-[11px] font-bold uppercase tracking-[0.16em] text-primary leading-none mb-1 truncate">
+                        Barbacoa 039 · {{ $sucursalActual?->nombre ?? 'Todas las sucursales' }}
+                    </p>
                     <h1 class="text-lg sm:text-xl font-extrabold text-ink truncate">@yield('title', 'Panel')</h1>
                 </div>
 

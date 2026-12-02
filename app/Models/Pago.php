@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Database\Factories\PagoFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pago extends Model
 {
+    /** @use HasFactory<PagoFactory> */
+    use HasFactory;
+
     protected $table = 'pagos';
 
     // La tabla solo tiene fecha_hora, no created_at/updated_at
@@ -46,5 +52,18 @@ class Pago extends Model
     public function mesero(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'mesero_id');
+    }
+
+    /**
+     * Limita a los pagos de mesas de una sucursal. Con null no filtra.
+     *
+     * @param  Builder<Pago>  $query
+     */
+    public function scopeDeSucursal(Builder $query, ?int $sucursalId): void
+    {
+        $query->when($sucursalId !== null, fn (Builder $query) => $query->whereIn(
+            'mesa_id',
+            Mesa::select('id')->where('sucursal_id', $sucursalId),
+        ));
     }
 }

@@ -31,6 +31,10 @@
                 @endforeach
             </select>
         </div>
+        <x-sucursal-select :sucursales="$sucursales"
+                           :seleccionada="$usuario->sucursal_id"
+                           :vacio="$puedeElegirSucursal ? 'Todas (solo administrador general)' : null"
+                           :ayuda="$puedeElegirSucursal ? 'Meseros, cajeros y despachadores deben tener sucursal. Un administrador sin sucursal ve todas.' : null" />
         <label class="flex items-start gap-3 rounded-xl border border-line bg-surfaceAlt/40 p-3.5 text-sm font-semibold cursor-pointer hover:bg-surfaceAlt/70 transition">
             <input type="hidden" name="activo" value="0">
             <input type="checkbox" name="activo" value="1" @checked(old('activo', $usuario->activo)) class="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#B23B1E] cursor-pointer">

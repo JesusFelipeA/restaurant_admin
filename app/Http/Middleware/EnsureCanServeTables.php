@@ -9,14 +9,17 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureCanServeTables
 {
     /**
-     * Solo deja pasar a usuarios activos con un rol que atiende mesas.
+     * Solo deja pasar a usuarios activos, con un rol que atiende mesas
+     * y cuya sucursal siga activa.
      */
     public function handle(Request $request, Closure $next): Response
     {
         $usuario = $request->user();
 
-        if (! $usuario || ! $usuario->activo || ! $usuario->puedeAtenderMesas()) {
+        if (! $usuario || ! $usuario->activo || ! $usuario->puedeAtenderMesas() || ! $usuario->trabajaEnSucursalActiva()) {
             auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return redirect()
                 ->route('login')

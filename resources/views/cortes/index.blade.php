@@ -63,6 +63,7 @@
                 <thead class="table-head">
                     <tr>
                         <th>Fecha</th>
+                        <th>Sucursal</th>
                         <th>Generado por</th>
                         <th class="text-right">Ventas</th>
                         <th class="text-right">Efectivo</th>
@@ -79,6 +80,7 @@
                                 <p class="font-semibold first-letter:uppercase">{{ $corte->fecha->translatedFormat('D d M') }}</p>
                                 <p class="text-xs text-muted tabular">{{ $corte->fecha->format('d/m/Y') }}</p>
                             </td>
+                            <td class="font-semibold">{{ $corte->sucursal?->nombre ?? 'Todas' }}</td>
                             <td>{{ $corte->usuario->nombre ?? '—' }}</td>
                             <td class="text-right tabular">{{ $corte->numero_ventas }}</td>
                             <td class="text-right tabular text-success">${{ number_format($corte->total_efectivo, 2) }}</td>
@@ -104,8 +106,8 @@
                             <span class="text-[10px] font-bold uppercase leading-none mt-0.5">{{ $corte->fecha->translatedFormat('M') }}</span>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <p class="font-semibold truncate">{{ $corte->usuario->nombre ?? '—' }}</p>
-                            <p class="text-xs text-muted">{{ $corte->numero_ventas }} ventas</p>
+                            <p class="font-semibold truncate">{{ $corte->sucursal?->nombre ?? 'Todas' }}</p>
+                            <p class="text-xs text-muted truncate">{{ $corte->usuario->nombre ?? '—' }} · {{ $corte->numero_ventas }} ventas</p>
                         </div>
                         <p class="font-extrabold tabular">${{ number_format($corte->total_general, 2) }}</p>
                         <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>

@@ -19,7 +19,9 @@ class MesaController extends Controller
      */
     public function index(Request $request): View
     {
-        $mesas = Mesa::with(['ordenActiva' => fn ($query) => $query->with('mesero')->withCount('detalle')])
+        $mesas = Mesa::with(['sucursal', 'ordenActiva' => fn ($query) => $query->with('mesero')->withCount('detalle')])
+            ->deSucursal($this->sucursalActivaId())
+            ->orderBy('sucursal_id')
             ->orderBy('numero')
             ->get();
 
@@ -39,6 +41,8 @@ class MesaController extends Controller
      */
     public function abrir(Request $request, Mesa $mesa): RedirectResponse
     {
+        $this->autorizarSucursal($mesa->sucursal_id);
+
         $orden = DB::transaction(function () use ($request, $mesa): ?Orden {
             $mesa = Mesa::lockForUpdate()->findOrFail($mesa->id);
 
@@ -79,6 +83,8 @@ class MesaController extends Controller
      */
     public function liberar(Mesa $mesa): RedirectResponse
     {
+        $this->autorizarSucursal($mesa->sucursal_id);
+
         $liberada = DB::transaction(function () use ($mesa): bool {
             $mesa = Mesa::lockForUpdate()->findOrFail($mesa->id);
 

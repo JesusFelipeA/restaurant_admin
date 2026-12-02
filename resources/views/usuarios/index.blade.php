@@ -20,6 +20,7 @@
                     <th>Nombre</th>
                     <th>Usuario</th>
                     <th>Rol</th>
+                    <th>Sucursal</th>
                     <th>Estado</th>
                     <th class="text-right">Acciones</th>
                 </tr>
@@ -39,6 +40,7 @@
                         <td>
                             <x-status-badge :label="$usuario->rol->nombre" tone="{{ $usuario->rol->nombre === 'ADMINISTRADOR' ? 'amber' : 'blue' }}" />
                         </td>
+                        <td class="text-muted">{{ $usuario->sucursal?->nombre ?? 'Todas' }}</td>
                         <td>
                             @if ($usuario->activo)
                                 <x-status-badge label="Activo" tone="green" />
@@ -59,7 +61,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="!py-12 text-center text-muted">Aún no hay usuarios.</td></tr>
+                    <tr><td colspan="6" class="!py-12 text-center text-muted">Aún no hay usuarios.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -80,6 +82,7 @@
                 </div>
                 <div class="mt-2.5 flex flex-wrap gap-1.5 {{ ! $usuario->activo ? 'opacity-60' : '' }}">
                     <x-status-badge :label="$usuario->rol->nombre" tone="{{ $usuario->rol->nombre === 'ADMINISTRADOR' ? 'amber' : 'blue' }}" />
+                    <x-status-badge :label="$usuario->sucursal?->nombre ?? 'Todas las sucursales'" tone="muted" />
                     @if ($usuario->activo)
                         <x-status-badge label="Activo" tone="green" />
                     @else

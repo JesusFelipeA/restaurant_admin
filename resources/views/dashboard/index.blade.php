@@ -14,7 +14,6 @@
     </a>
 </div>
 
-@php $cuentasPorCobrar = \App\Models\Orden::where('estado', 'CUENTA_SOLICITADA')->count(); @endphp
 @if ($cuentasPorCobrar > 0)
     <a href="{{ route('cobros.index') }}" class="mb-6 flex items-center gap-3 rounded-2xl border-2 border-danger/30 bg-danger/[0.06] px-4 py-3.5 hover:bg-danger/10 transition">
         <span class="w-3 h-3 rounded-full bg-danger animate-pulse shrink-0"></span>
@@ -44,6 +43,35 @@
     <x-metric-card label="Transferencia" :value="'$' . number_format($totalesPorMetodo['TRANSFERENCIA'], 2)" accent="amber" icon="bank" />
     <x-metric-card label="No. de ventas" :value="$numeroVentas" accent="ink" icon="ticket" />
 </div>
+
+@if ($ventasPorSucursal->isNotEmpty())
+    @php $maximoSucursal = max(1, (float) $ventasPorSucursal->max('total')); @endphp
+    <div class="card p-5 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="card-title">Ventas por sucursal</h2>
+            <span class="text-xs font-semibold text-muted bg-surfaceAlt rounded-full px-2.5 py-1">Hoy</span>
+        </div>
+        <ul class="space-y-4">
+            @foreach ($ventasPorSucursal as $fila)
+                <li>
+                    <div class="flex items-baseline justify-between gap-3 mb-1.5">
+                        <p class="font-semibold truncate {{ $fila['activa'] ? '' : 'text-muted' }}">
+                            {{ $fila['nombre'] }}
+                            @unless ($fila['activa'])<span class="text-xs font-medium">(inactiva)</span>@endunless
+                        </p>
+                        <p class="shrink-0 text-sm">
+                            <span class="font-extrabold tabular">${{ number_format($fila['total'], 2) }}</span>
+                            <span class="text-muted tabular">· {{ $fila['ventas'] }} {{ $fila['ventas'] === 1 ? 'venta' : 'ventas' }}</span>
+                        </p>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-surfaceAlt overflow-hidden">
+                        <div class="h-full rounded-full bg-primary" style="width: {{ round(($fila['total'] / $maximoSucursal) * 100, 1) }}%"></div>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
     <div class="lg:col-span-2 card p-5">

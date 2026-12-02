@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Database\Factories\OrdenFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Orden extends Model
 {
+    /** @use HasFactory<OrdenFactory> */
+    use HasFactory;
+
     protected $table = 'ordenes';
 
     /**
@@ -53,6 +59,19 @@ class Orden extends Model
     public function pago(): HasOne
     {
         return $this->hasOne(Pago::class, 'orden_id');
+    }
+
+    /**
+     * Limita a las órdenes cuyas mesas son de una sucursal. Con null no filtra.
+     *
+     * @param  Builder<Orden>  $query
+     */
+    public function scopeDeSucursal(Builder $query, ?int $sucursalId): void
+    {
+        $query->when($sucursalId !== null, fn (Builder $query) => $query->whereIn(
+            'mesa_id',
+            Mesa::select('id')->where('sucursal_id', $sucursalId),
+        ));
     }
 
     public function estaActiva(): bool

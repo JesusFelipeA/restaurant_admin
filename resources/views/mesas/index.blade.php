@@ -128,6 +128,9 @@
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 9v-1a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     {{ $mesa->capacidad }} personas
                 </p>
+                @if ($sucursalActivaId === null)
+                    <p class="mt-1 text-xs font-semibold text-ink truncate">{{ $mesa->sucursal?->nombre ?? 'Sin sucursal' }}</p>
+                @endif
             </button>
 
             {{-- ACCIONES --}}
@@ -186,6 +189,10 @@
                                 <dd class="font-bold">Mesa {{ $mesa->numero }}</dd>
                             </div>
                             <div class="flex items-center justify-between px-4 py-3.5">
+                                <dt class="text-sm text-muted">Sucursal</dt>
+                                <dd class="font-bold">{{ $mesa->sucursal?->nombre ?? 'Sin sucursal' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between px-4 py-3.5">
                                 <dt class="text-sm text-muted">Capacidad</dt>
                                 <dd class="font-bold">{{ $mesa->capacidad }} personas</dd>
                             </div>
@@ -235,6 +242,8 @@
                     <form action="{{ route('mesas.update', $mesa) }}" method="POST" class="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                         @csrf
                         @method('PUT')
+
+                        <x-sucursal-select :sucursales="$sucursales" :seleccionada="$mesa->sucursal_id" :input-clase="$inputClase" class="mb-4" />
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
@@ -344,6 +353,8 @@
 
             <form action="{{ route('mesas.store') }}" method="POST" class="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                 @csrf
+
+                <x-sucursal-select :sucursales="$sucursales" :seleccionada="$sucursalActivaId" :input-clase="$inputClase" class="mb-4" />
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>

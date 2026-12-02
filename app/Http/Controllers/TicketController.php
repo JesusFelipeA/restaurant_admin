@@ -13,7 +13,9 @@ class TicketController extends Controller
      */
     public function orden(Request $request, Orden $orden): View
     {
-        $orden->load(['mesa', 'mesero', 'pago', 'detalle' => fn ($query) => $query->with('producto')->orderBy('id')]);
+        $orden->load(['mesa.sucursal', 'mesero', 'pago', 'detalle' => fn ($query) => $query->with('producto')->orderBy('id')]);
+
+        $this->autorizarSucursal($orden->mesa?->sucursal_id);
 
         $ancho = in_array((int) $request->query('ancho'), [58, 80], true)
             ? (int) $request->query('ancho')
@@ -25,7 +27,27 @@ class TicketController extends Controller
             'total' => round((float) $orden->detalle->sum('subtotal'), 2),
             'ancho' => $ancho,
             'imprimir' => $request->boolean('imprimir'),
-            'negocio' => config('restaurante'),
+            'negocio' => $this->datosDelNegocio($orden),
         ]);
+    }
+
+    /**
+     * Datos del encabezado del ticket: los de la sucursal de la mesa
+     * y, si no los tiene, los generales de config/restaurante.php.
+     *
+     * @return array<string, mixed>
+     */
+    protected function datosDelNegocio(Orden $orden): array
+    {
+        $negocio = config('restaurante');
+        $sucursal = $orden->mesa?->sucursal;
+
+        if ($sucursal) {
+            $negocio['sucursal'] = $sucursal->nombre;
+            $negocio['direccion'] = $sucursal->direccion ?: $negocio['direccion'];
+            $negocio['telefono'] = $sucursal->telefono ?: $negocio['telefono'];
+        }
+
+        return $negocio;
     }
 }

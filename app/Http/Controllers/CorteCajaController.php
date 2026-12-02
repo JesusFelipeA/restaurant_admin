@@ -21,7 +21,10 @@ class CorteCajaController extends Controller
             ? Carbon::createFromFormat('!Y-m', $mesSolicitado)->startOfMonth()
             : Carbon::today()->startOfMonth();
 
-        $cortes = CorteCaja::with('usuario')
+        $sucursalId = $this->sucursalActivaId();
+
+        $cortes = CorteCaja::with(['usuario', 'sucursal'])
+            ->when($sucursalId !== null, fn ($query) => $query->where('sucursal_id', $sucursalId))
             ->whereBetween('fecha', [$mes->toDateString(), $mes->copy()->endOfMonth()->toDateString()])
             ->orderByDesc('fecha')
             ->orderByDesc('created_at')
@@ -43,13 +46,16 @@ class CorteCajaController extends Controller
     }
 
     /**
-     * Detalle de un corte de caja con los pagos de ese día.
+     * Detalle de un corte de caja con los pagos de ese día en su sucursal.
      */
     public function show(CorteCaja $corte): View
     {
-        $corte->load('usuario');
+        $this->autorizarSucursal($corte->sucursal_id);
+
+        $corte->load(['usuario', 'sucursal']);
 
         $pagos = Pago::with(['mesa', 'mesero'])
+            ->deSucursal($corte->sucursal_id)
             ->whereDate('fecha_hora', $corte->fecha)
             ->orderBy('fecha_hora')
             ->get();

@@ -13,6 +13,7 @@ class CorteCaja extends Model
 
     protected $fillable = [
         'usuario_id',
+        'sucursal_id',
         'fecha',
         'total_efectivo',
         'total_tarjeta',
@@ -25,6 +26,7 @@ class CorteCaja extends Model
     {
         return [
             'fecha' => 'date',
+            'sucursal_id' => 'integer',
             'total_efectivo' => 'decimal:2',
             'total_tarjeta' => 'decimal:2',
             'total_transferencia' => 'decimal:2',
@@ -35,5 +37,10 @@ class CorteCaja extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'usuario_id');
+    }
+
+    public function sucursal(): BelongsTo
+    {
+        return $this->belongsTo(Sucursal::class, 'sucursal_id');
     }
 }

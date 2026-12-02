@@ -16,13 +16,20 @@
         <form method="POST" action="{{ route('ventas.corte') }}" class="w-full sm:w-auto">
             @csrf
             <input type="hidden" name="fecha" value="{{ $fecha->toDateString() }}">
-            <button type="submit" class="btn btn-success w-full sm:w-auto">
+            <button type="submit" class="btn btn-success w-full sm:w-auto" @disabled(! $puedeGenerarCorte)
+                    @if (! $puedeGenerarCorte) title="Elige una sucursal para generar su corte" @endif>
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
                 Generar corte de caja
             </button>
         </form>
     </div>
 </div>
+
+@unless ($puedeGenerarCorte)
+    <p class="mb-5 -mt-2 text-sm text-muted bg-info/[0.07] border border-info/15 rounded-xl px-3.5 py-3">
+        Estás viendo las ventas de <span class="font-semibold text-ink">todas las sucursales</span>. Para generar un corte de caja, elige una sucursal en el menú.
+    </p>
+@endunless
 
 {{-- Filtros --}}
 <form method="GET" class="card p-4 sm:p-5 mb-6">
@@ -49,7 +56,7 @@
             <select name="mesa_id" class="input">
                 <option value="">Todas</option>
                 @foreach ($mesas as $mesa)
-                    <option value="{{ $mesa->id }}" @selected(($filtros['mesa_id'] ?? null) == $mesa->id)>Mesa {{ $mesa->numero }}</option>
+                    <option value="{{ $mesa->id }}" @selected(($filtros['mesa_id'] ?? null) == $mesa->id)>Mesa {{ $mesa->numero }}@unless ($puedeGenerarCorte) · {{ $mesa->sucursal?->nombre ?? 'Sin sucursal' }}@endunless</option>
                 @endforeach
             </select>
         </div>
@@ -100,7 +107,12 @@
                     @forelse ($ventas as $venta)
                         <tr class="hover:bg-surfaceAlt/40 transition">
                             <td class="text-muted tabular">{{ $venta->fecha_hora->format('H:i') }}</td>
-                            <td class="font-semibold">Mesa {{ $venta->mesa->numero ?? '—' }}</td>
+                            <td class="font-semibold">
+                                Mesa {{ $venta->mesa->numero ?? '—' }}
+                                @unless ($puedeGenerarCorte)
+                                    <span class="block text-xs font-medium text-muted">{{ $venta->mesa?->sucursal?->nombre ?? 'Sin sucursal' }}</span>
+                                @endunless
+                            </td>
                             <td>{{ $venta->mesero->nombre ?? '—' }}</td>
                             <td><x-metodo-badge :metodo="$venta->metodo_pago" /></td>
                             <td class="text-right font-extrabold tabular">${{ number_format($venta->total, 2) }}</td>
@@ -125,6 +137,9 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold truncate">{{ $venta->mesero->nombre ?? '—' }}</p>
+                        @unless ($puedeGenerarCorte)
+                            <p class="text-xs text-muted truncate">{{ $venta->mesa?->sucursal?->nombre ?? 'Sin sucursal' }}</p>
+                        @endunless
                         <div class="mt-1 flex items-center gap-2">
                             <span class="text-xs text-muted tabular">{{ $venta->fecha_hora->format('H:i') }}</span>
                             <x-metodo-badge :metodo="$venta->metodo_pago" />

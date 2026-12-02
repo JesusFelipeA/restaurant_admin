@@ -16,8 +16,10 @@ class VentaController extends Controller
     public function index(Request $request): View
     {
         $fecha = $request->filled('fecha') ? Carbon::parse($request->string('fecha')) : Carbon::today();
+        $sucursalId = $this->sucursalActivaId();
 
-        $query = Pago::with(['mesa', 'mesero', 'orden.detalle.producto'])
+        $query = Pago::with(['mesa.sucursal', 'mesero', 'orden.detalle.producto'])
+            ->deSucursal($sucursalId)
             ->whereDate('fecha_hora', $fecha)
             ->orderByDesc('fecha_hora');
 
@@ -59,21 +61,32 @@ class VentaController extends Controller
             'totalGeneral' => $totalGeneral,
             'ventasPorProducto' => $ventasPorProducto,
             'fecha' => $fecha,
-            'meseros' => Usuario::orderBy('nombre')->get(),
-            'mesas' => Mesa::orderBy('numero')->get(),
+            'meseros' => Usuario::when($sucursalId !== null, fn ($query) => $query->where('sucursal_id', $sucursalId))
+                ->orderBy('nombre')
+                ->get(),
+            'mesas' => Mesa::with('sucursal')->deSucursal($sucursalId)->orderBy('sucursal_id')->orderBy('numero')->get(),
             'filtros' => $request->only(['mesero_id', 'mesa_id', 'metodo_pago']),
+            'puedeGenerarCorte' => $sucursalId !== null,
         ]);
     }
 
-    /** Genera (o actualiza) el corte de caja del día para el usuario autenticado. */
+    /** Genera (o actualiza) el corte de caja del día de la sucursal activa para el usuario autenticado. */
     public function generarCorte(Request $request): RedirectResponse
     {
         $fecha = $request->filled('fecha') ? Carbon::parse($request->string('fecha')) : Carbon::today();
+        $sucursalId = $this->sucursalActivaId();
 
-        $pagosDelDia = Pago::whereDate('fecha_hora', $fecha)->get();
+        // Cada sucursal cuadra su propia caja: con "todas" no se puede hacer un corte.
+        if ($sucursalId === null) {
+            return redirect()
+                ->route('ventas.index', ['fecha' => $fecha->toDateString()])
+                ->withErrors(['corte' => 'Elige una sucursal para generar su corte de caja.']);
+        }
+
+        $pagosDelDia = Pago::deSucursal($sucursalId)->whereDate('fecha_hora', $fecha)->get();
 
         CorteCaja::updateOrCreate(
-            ['usuario_id' => auth()->id(), 'fecha' => $fecha->toDateString()],
+            ['usuario_id' => auth()->id(), 'sucursal_id' => $sucursalId, 'fecha' => $fecha->toDateString()],
             [
                 'total_efectivo' => $pagosDelDia->where('metodo_pago', 'EFECTIVO')->sum('total'),
                 'total_tarjeta' => $pagosDelDia->where('metodo_pago', 'TARJETA')->sum('total'),

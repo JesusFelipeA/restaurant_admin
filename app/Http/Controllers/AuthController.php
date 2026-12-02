@@ -58,6 +58,14 @@ class AuthController extends Controller
                 ->onlyInput('usuario');
         }
 
+        if (! $usuario->trabajaEnSucursalActiva()) {
+            Auth::logout();
+
+            return back()
+                ->withErrors(['usuario' => 'Tu sucursal está desactivada. Habla con el administrador.'])
+                ->onlyInput('usuario');
+        }
+
         $request->session()->regenerate();
 
         if (! $usuario->esAdministrador()) {

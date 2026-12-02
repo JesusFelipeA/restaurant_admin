@@ -7,6 +7,7 @@
     <form method="POST" action="{{ route('mesas.update', $mesa) }}" class="space-y-5">
         @csrf
         @method('PUT')
+        <x-sucursal-select :sucursales="$sucursales" :seleccionada="$mesa->sucursal_id" />
         <div>
             <label class="label">Número de mesa</label>
             <input name="numero" type="number" min="1" value="{{ old('numero', $mesa->numero) }}"

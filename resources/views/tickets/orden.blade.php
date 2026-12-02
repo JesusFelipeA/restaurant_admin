@@ -100,6 +100,9 @@
     {{-- Encabezado del negocio --}}
     <div class="centro">
         <div class="nombre">{{ $negocio['nombre'] }}</div>
+        @if (! empty($negocio['sucursal']))
+            <div class="chico negrita">{{ $negocio['sucursal'] }}</div>
+        @endif
         @if ($negocio['direccion'])
             <div class="chico">{{ $negocio['direccion'] }}</div>
         @endif

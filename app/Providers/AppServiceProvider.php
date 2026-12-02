@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\SucursalActiva;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -12,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Una instancia por petición: la sucursal activa se resuelve una sola vez.
+        $this->app->scoped(SucursalActiva::class);
     }
 
     /**

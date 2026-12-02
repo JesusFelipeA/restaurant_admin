@@ -8,14 +8,39 @@ use App\Models\DetalleOrden;
 use App\Models\Mesa;
 use App\Models\Orden;
 use App\Models\Producto;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
-class OrdenController extends Controller
+class OrdenController extends Controller implements HasMiddleware
 {
+    /**
+     * Todas las acciones reciben una orden: solo se permite si su mesa es de la
+     * sucursal del usuario.
+     *
+     * @return list<Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware(function (Request $request, Closure $next): Response {
+                $orden = $request->route('orden');
+
+                if ($orden instanceof Orden) {
+                    abort_unless((bool) $request->user()?->puedeOperarEnSucursal($orden->mesa?->sucursal_id), 404);
+                }
+
+                return $next($request);
+            }),
+        ];
+    }
+
     public function show(Orden $orden): View|RedirectResponse
     {
         if (! $orden->estaActiva()) {

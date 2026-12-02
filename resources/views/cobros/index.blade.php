@@ -43,7 +43,10 @@
                         </div>
                     </div>
                     <div class="mt-4 flex items-center justify-between text-sm">
-                        <span class="text-muted truncate">{{ $orden->mesero->nombre ?? '—' }} · {{ $orden->detalle_count }} productos</span>
+                        <span class="text-muted truncate">
+                            @if ($mostrarSucursal)<span class="font-semibold text-ink">{{ $orden->mesa->sucursal?->nombre ?? 'Sin sucursal' }}</span> · @endif
+                            {{ $orden->mesero->nombre ?? '—' }} · {{ $orden->detalle_count }} productos
+                        </span>
                         <span class="text-xs text-muted shrink-0">Pidió {{ $orden->updated_at?->diffForHumans(short: true) }}</span>
                     </div>
                     <div class="mt-4 flex gap-2">
@@ -80,7 +83,7 @@
                     <button type="submit" class="card flex items-center gap-3 pl-3 pr-4 py-3 hover:shadow-card transition">
                         <span class="w-11 h-11 rounded-xl bg-surfaceAlt flex items-center justify-center text-lg font-black tabular">{{ $mesa->numero }}</span>
                         <span class="text-left">
-                            <span class="block text-sm font-bold">Mesa {{ $mesa->numero }}</span>
+                            <span class="block text-sm font-bold">Mesa {{ $mesa->numero }}@if ($mostrarSucursal) · {{ $mesa->sucursal?->nombre ?? 'Sin sucursal' }}@endif</span>
                             <span class="block text-xs font-semibold text-success">Liberar mesa</span>
                         </span>
                     </button>
@@ -111,7 +114,9 @@
                             <span class="w-11 h-11 rounded-xl bg-info/10 text-info flex items-center justify-center text-lg font-black tabular shrink-0">{{ $orden->mesa->numero }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block font-semibold truncate">{{ $orden->mesero->nombre ?? '—' }}</span>
-                                <span class="block text-xs text-muted">{{ $orden->detalle_count }} productos · abierta {{ $orden->created_at?->diffForHumans(short: true) }}</span>
+                                <span class="block text-xs text-muted">
+                                    @if ($mostrarSucursal){{ $orden->mesa->sucursal?->nombre ?? 'Sin sucursal' }} · @endif{{ $orden->detalle_count }} productos · abierta {{ $orden->created_at?->diffForHumans(short: true) }}
+                                </span>
                             </span>
                             <span class="font-extrabold tabular">${{ number_format($orden->total, 2) }}</span>
                             <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>

@@ -8,6 +8,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MesaController;
 use App\Http\Controllers\Mesero;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\SucursalActivaController;
+use App\Http\Controllers\SucursalController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VentaController;
@@ -55,4 +57,12 @@ Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
 
     Route::get('cortes', [CorteCajaController::class, 'index'])->name('cortes.index');
     Route::get('cortes/{corte}', [CorteCajaController::class, 'show'])->name('cortes.show');
+
+    Route::middleware('admin.general')->group(function () {
+        Route::post('sucursal-activa', SucursalActivaController::class)->name('sucursal-activa.update');
+
+        Route::resource('sucursales', SucursalController::class)
+            ->parameters(['sucursales' => 'sucursal'])
+            ->except(['show', 'destroy']);
+    });
 });

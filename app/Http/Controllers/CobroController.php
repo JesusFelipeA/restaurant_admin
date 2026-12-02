@@ -17,8 +17,11 @@ class CobroController extends Controller
      */
     public function index(): View
     {
-        $ordenesAbiertas = Orden::with(['mesa', 'mesero'])
+        $sucursalId = $this->sucursalActivaId();
+
+        $ordenesAbiertas = Orden::with(['mesa.sucursal', 'mesero'])
             ->withCount('detalle')
+            ->deSucursal($sucursalId)
             ->whereIn('estado', Orden::ESTADOS_ACTIVOS)
             ->orderBy('updated_at')
             ->get();
@@ -26,7 +29,8 @@ class CobroController extends Controller
         return view('cobros.index', [
             'porCobrar' => $ordenesAbiertas->where('estado', 'CUENTA_SOLICITADA')->values(),
             'enConsumo' => $ordenesAbiertas->where('estado', '!=', 'CUENTA_SOLICITADA')->values(),
-            'porLiberar' => Mesa::where('estado', 'PAGADA')->orderBy('numero')->get(),
+            'porLiberar' => Mesa::with('sucursal')->deSucursal($sucursalId)->where('estado', 'PAGADA')->orderBy('numero')->get(),
+            'mostrarSucursal' => $sucursalId === null,
         ]);
     }
 
@@ -35,6 +39,8 @@ class CobroController extends Controller
      */
     public function show(Orden $orden): View|RedirectResponse
     {
+        $this->autorizarSucursal($orden->mesa?->sucursal_id);
+
         if (! $orden->estaActiva()) {
             return redirect()
                 ->route('cobros.index')
@@ -51,6 +57,8 @@ class CobroController extends Controller
      */
     public function store(Request $request, Orden $orden): RedirectResponse
     {
+        $this->autorizarSucursal($orden->mesa?->sucursal_id);
+
         $datos = $request->validate([
             'metodo_pago' => ['required', 'in:EFECTIVO,TARJETA,TRANSFERENCIA'],
             'monto_recibido' => ['nullable', 'required_if:metodo_pago,EFECTIVO', 'numeric', 'min:0', 'max:999999'],
@@ -129,6 +137,8 @@ class CobroController extends Controller
      */
     public function liberar(Mesa $mesa): RedirectResponse
     {
+        $this->autorizarSucursal($mesa->sucursal_id);
+
         $liberada = DB::transaction(function () use ($mesa): bool {
             $mesa = Mesa::lockForUpdate()->findOrFail($mesa->id);
 

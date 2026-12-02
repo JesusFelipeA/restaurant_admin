@@ -30,6 +30,10 @@
                 @endforeach
             </select>
         </div>
+        <x-sucursal-select :sucursales="$sucursales"
+                           :seleccionada="app(\App\Services\SucursalActiva::class)->id()"
+                           :vacio="$puedeElegirSucursal ? 'Todas (solo administrador general)' : null"
+                           :ayuda="$puedeElegirSucursal ? 'Meseros, cajeros y despachadores deben tener sucursal. Un administrador sin sucursal ve todas.' : null" />
         <div class="flex flex-col sm:flex-row-reverse gap-3 pt-5 mt-2 border-t border-line">
             <button type="submit" class="btn btn-primary w-full sm:w-auto sm:min-w-[160px]">Guardar</button>
             <a href="{{ route('usuarios.index') }}" class="btn btn-secondary w-full sm:w-auto">Cancelar</a>
