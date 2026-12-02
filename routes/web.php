@@ -13,7 +13,8 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->middleware('gues
 Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'admin'])->group(function () {
+// auth.session cierra las sesiones abiertas de un usuario cuando cambia su contraseña.
+Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('categorias', CategoriaController::class)->except('show');

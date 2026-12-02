@@ -21,6 +21,7 @@
             <label class="block text-sm font-semibold mb-1.5">Nueva contraseña (opcional)</label>
             <input name="password" type="password" placeholder="Dejar en blanco para no cambiarla"
                    class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition placeholder:text-muted/60">
+            <p class="mt-1 text-xs text-muted">Mínimo 10 caracteres, con letras y números.</p>
         </div>
         <div>
             <label class="block text-sm font-semibold mb-1.5">Rol</label>

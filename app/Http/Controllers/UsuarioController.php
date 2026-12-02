@@ -6,7 +6,9 @@ use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class UsuarioController extends Controller
@@ -30,7 +32,7 @@ class UsuarioController extends Controller
         $data = $request->validate([
             'nombre' => ['required', 'string', 'max:100'],
             'usuario' => ['required', 'string', 'max:50', 'unique:usuarios,usuario'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', Password::defaults()],
             'rol_id' => ['required', 'exists:roles,id'],
         ]);
 
@@ -57,7 +59,7 @@ class UsuarioController extends Controller
         $data = $request->validate([
             'nombre' => ['required', 'string', 'max:100'],
             'usuario' => ['required', 'string', 'max:50', 'unique:usuarios,usuario,' . $usuario->id],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => ['nullable', 'string', Password::defaults()],
             'rol_id' => ['required', 'exists:roles,id'],
             'activo' => ['sometimes', 'boolean'],
         ]);
@@ -72,6 +74,12 @@ class UsuarioController extends Controller
         }
 
         $usuario->save();
+
+        // Si el admin cambió su propia contraseña, se actualiza el usuario de la
+        // sesión actual para que solo se cierren sus OTRAS sesiones, no esta.
+        if ($usuario->is($request->user())) {
+            Auth::setUser($usuario);
+        }
 
         return redirect()->route('usuarios.index')->with('status', 'Usuario actualizado correctamente.');
     }
