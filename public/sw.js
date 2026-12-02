@@ -7,7 +7,7 @@
  *   para que la app abra rápido.
  * - Los envíos de formularios (POST, PATCH, DELETE) nunca pasan por la caché.
  */
-const VERSION = 'b039-v1';
+const VERSION = 'b039-v2';
 const CACHE_ESTATICOS = `estaticos-${VERSION}`;
 
 const ARCHIVOS_BASE = [
@@ -16,6 +16,7 @@ const ARCHIVOS_BASE = [
     '/icons/icon-192.png',
     '/icons/icon-512.png',
     '/icons/favicon-32.png',
+    '/images/logo-barbacoa-039.png',
 ];
 
 const ORIGENES_CACHEABLES = [

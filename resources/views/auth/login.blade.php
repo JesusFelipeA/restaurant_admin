@@ -15,7 +15,7 @@
 
         <div class="relative z-10 flex flex-col justify-between w-full p-12 xl:p-14">
             <div class="flex items-center gap-4">
-                <x-brand-mark class="w-14 h-14" />
+                <x-brand-mark class="w-20 h-20" />
                 <div>
                     <p class="text-white text-xl font-extrabold tracking-tight">Barbacoa <span class="text-accent">039</span></p>
                     <p class="text-white/45 text-[11px] uppercase tracking-[0.22em]">Punto de venta</p>
@@ -70,7 +70,7 @@
 
             {{-- Marca en móvil / tablet --}}
             <div class="lg:hidden text-center mb-8">
-                <x-brand-mark class="w-16 h-16 mb-4" />
+                <x-brand-mark class="w-28 h-28 mb-4" />
                 <h2 class="text-2xl font-black tracking-tight">Barbacoa <span class="text-primary">039</span></h2>
                 <p class="text-muted text-sm mt-1">Punto de venta</p>
             </div>
