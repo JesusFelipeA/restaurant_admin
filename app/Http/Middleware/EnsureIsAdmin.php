@@ -12,6 +12,10 @@ class EnsureIsAdmin
     {
         $usuario = $request->user();
 
+        if ($usuario && $usuario->activo && ! $usuario->esAdministrador() && $usuario->puedeAtenderMesas()) {
+            return redirect()->route('meseros.mesas');
+        }
+
         if (! $usuario || ! $usuario->esAdministrador()) {
             auth()->logout();
 

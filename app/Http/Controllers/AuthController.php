@@ -29,15 +29,19 @@ class AuthController extends Controller
 
         $usuario = Auth::user();
 
-        if (! $usuario->activo || ! $usuario->esAdministrador()) {
+        if (! $usuario->activo || (! $usuario->esAdministrador() && ! $usuario->puedeAtenderMesas())) {
             Auth::logout();
 
             return back()
-                ->withErrors(['usuario' => 'Este panel es solo para administradores activos.'])
+                ->withErrors(['usuario' => 'Tu usuario no tiene acceso a este sistema.'])
                 ->onlyInput('usuario');
         }
 
         $request->session()->regenerate();
+
+        if (! $usuario->esAdministrador()) {
+            return redirect()->route('meseros.mesas');
+        }
 
         return redirect()->intended(route('dashboard'));
     }

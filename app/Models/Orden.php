@@ -11,6 +11,13 @@ class Orden extends Model
 {
     protected $table = 'ordenes';
 
+    /**
+     * Estados en los que la orden sigue abierta en la mesa.
+     *
+     * @var list<string>
+     */
+    public const ESTADOS_ACTIVOS = ['ABIERTA', 'EN_CONSUMO', 'CUENTA_SOLICITADA'];
+
     protected $fillable = [
         'mesa_id',
         'mesero_id',
@@ -46,5 +53,20 @@ class Orden extends Model
     public function pago(): HasOne
     {
         return $this->hasOne(Pago::class, 'orden_id');
+    }
+
+    public function estaActiva(): bool
+    {
+        return in_array($this->estado, self::ESTADOS_ACTIVOS, true);
+    }
+
+    /**
+     * Recalcula subtotal y total a partir de los productos de la orden.
+     */
+    public function recalcularTotales(): void
+    {
+        $subtotal = round((float) $this->detalle()->sum('subtotal'), 2);
+
+        $this->forceFill(['subtotal' => $subtotal, 'total' => $subtotal])->save();
     }
 }

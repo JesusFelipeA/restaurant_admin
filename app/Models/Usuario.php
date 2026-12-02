@@ -65,8 +65,20 @@ class Usuario extends Authenticatable
         return $this->hasMany(Pago::class, 'mesero_id');
     }
 
+    /**
+     * Roles que pueden usar la vista de meseros (tomar órdenes y cobrar).
+     *
+     * @var list<string>
+     */
+    public const ROLES_ATENCION_MESAS = ['MESERO', 'DESPACHADOR', 'CAJERO', 'ADMINISTRADOR'];
+
     public function esAdministrador(): bool
     {
         return $this->rol?->nombre === 'ADMINISTRADOR';
+    }
+
+    public function puedeAtenderMesas(): bool
+    {
+        return in_array($this->rol?->nombre, self::ROLES_ATENCION_MESAS, true);
     }
 }

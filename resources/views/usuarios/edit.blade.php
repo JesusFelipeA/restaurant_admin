@@ -4,40 +4,40 @@
 
 @section('content')
 <x-form-card title="Editar usuario" :back-route="route('usuarios.index')">
-    <form method="POST" action="{{ route('usuarios.update', $usuario) }}" class="space-y-4">
+    <form method="POST" action="{{ route('usuarios.update', $usuario) }}" class="space-y-5">
         @csrf
         @method('PUT')
         <div>
-            <label class="block text-sm font-semibold mb-1.5">Nombre completo</label>
+            <label class="label">Nombre completo</label>
             <input name="nombre" value="{{ old('nombre', $usuario->nombre) }}"
-                   class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition">
+                   class="input">
         </div>
         <div>
-            <label class="block text-sm font-semibold mb-1.5">Usuario (para iniciar sesión)</label>
+            <label class="label">Usuario (para iniciar sesión)</label>
             <input name="usuario" value="{{ old('usuario', $usuario->usuario) }}"
-                   class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition">
+                   class="input">
         </div>
         <div>
-            <label class="block text-sm font-semibold mb-1.5">Nueva contraseña (opcional)</label>
+            <label class="label">Nueva contraseña (opcional)</label>
             <input name="password" type="password" placeholder="Dejar en blanco para no cambiarla"
-                   class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition placeholder:text-muted/60">
+                   class="input">
         </div>
         <div>
-            <label class="block text-sm font-semibold mb-1.5">Rol</label>
-            <select name="rol_id" class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition">
+            <label class="label">Rol</label>
+            <select name="rol_id" class="input">
                 @foreach ($roles as $rol)
                     <option value="{{ $rol->id }}" @selected(old('rol_id', $usuario->rol_id) == $rol->id)>{{ $rol->nombre }}</option>
                 @endforeach
             </select>
         </div>
-        <label class="flex items-center gap-2 text-sm font-semibold">
+        <label class="flex items-start gap-3 rounded-xl border border-line bg-surfaceAlt/40 p-3.5 text-sm font-semibold cursor-pointer hover:bg-surfaceAlt/70 transition">
             <input type="hidden" name="activo" value="0">
-            <input type="checkbox" name="activo" value="1" @checked(old('activo', $usuario->activo)) class="rounded border-[#E4D8CB] text-primary focus:ring-primary/40">
+            <input type="checkbox" name="activo" value="1" @checked(old('activo', $usuario->activo)) class="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#B23B1E] cursor-pointer">
             Usuario activo (puede iniciar sesión)
         </label>
-        <div class="flex gap-3 pt-2">
-            <button type="submit" class="bg-primary text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-primaryDark shadow-soft transition">Guardar cambios</button>
-            <a href="{{ route('usuarios.index') }}" class="px-5 py-2.5 rounded-xl border border-[#E4D8CB] font-semibold text-sm hover:bg-surfaceAlt transition">Cancelar</a>
+        <div class="flex flex-col sm:flex-row-reverse gap-3 pt-5 mt-2 border-t border-line">
+            <button type="submit" class="btn btn-primary w-full sm:w-auto sm:min-w-[160px]">Guardar cambios</button>
+            <a href="{{ route('usuarios.index') }}" class="btn btn-secondary w-full sm:w-auto">Cancelar</a>
         </div>
     </form>
 </x-form-card>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1A1310">
+    <title>Sin conexión · Barbacoa 039</title>
+    <link rel="icon" type="image/png" href="/icons/favicon-32.png">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #1A1310; color: #fff; padding: 24px;
+        }
+        .tarjeta { max-width: 380px; width: 100%; text-align: center; }
+        img { width: 88px; height: 88px; border-radius: 24px; box-shadow: 0 16px 40px -12px rgba(178,59,30,.8); }
+        h1 { font-size: 24px; margin: 24px 0 8px; }
+        p { color: rgba(255,255,255,.65); line-height: 1.5; margin: 0 0 24px; }
+        button {
+            width: 100%; min-height: 52px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 700;
+            background: #B23B1E; color: #fff; cursor: pointer;
+        }
+        small { display: block; margin-top: 16px; color: rgba(255,255,255,.4); }
+    </style>
+</head>
+<body>
+    <div class="tarjeta">
+        <img src="/icons/icon-192.png" alt="Barbacoa 039">
+        <h1>Sin conexión</h1>
+        <p>No se pudo conectar con el sistema. Revisa que el teléfono esté conectado al Wi-Fi del restaurante e inténtalo de nuevo.</p>
+        <button type="button" onclick="location.reload()">Reintentar</button>
+        <small>Las órdenes no se guardan sin conexión, para evitar cobros o pedidos duplicados.</small>
+    </div>
+    <script>
+        window.addEventListener('online', () => location.reload());
+    </script>
+</body>
+</html>
