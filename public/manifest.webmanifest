@@ -1,0 +1,24 @@
+{
+    "id": "/",
+    "name": "Barbacoa 039 · Punto de venta",
+    "short_name": "Barbacoa 039",
+    "description": "Toma de órdenes y administración del restaurante Barbacoa 039.",
+    "lang": "es-MX",
+    "start_url": "/?origen=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#1A1310",
+    "theme_color": "#1A1310",
+    "categories": ["food", "business"],
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Mesas (meseros)", "short_name": "Mesas", "url": "/meseros", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Cuentas por cobrar", "short_name": "Cobrar", "url": "/cobros", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

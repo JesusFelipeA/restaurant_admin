@@ -4,21 +4,21 @@
 
 @section('content')
 <x-form-card title="Nueva categoría" :back-route="route('categorias.index')">
-    <form method="POST" action="{{ route('categorias.store') }}" class="space-y-4">
+    <form method="POST" action="{{ route('categorias.store') }}" class="space-y-5">
         @csrf
         <div>
-            <label class="block text-sm font-semibold mb-1.5">Nombre</label>
+            <label class="label">Nombre</label>
             <input name="nombre" value="{{ old('nombre') }}"
-                   class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition">
+                   class="input">
         </div>
         <div>
-            <label class="block text-sm font-semibold mb-1.5">Orden</label>
+            <label class="label">Orden</label>
             <input name="orden" type="number" min="0" value="{{ old('orden', 0) }}"
-                   class="w-full rounded-xl border border-[#E4D8CB] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition">
+                   class="input">
         </div>
-        <div class="flex gap-3 pt-2">
-            <button type="submit" class="bg-primary text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-primaryDark shadow-soft transition">Guardar</button>
-            <a href="{{ route('categorias.index') }}" class="px-5 py-2.5 rounded-xl border border-[#E4D8CB] font-semibold text-sm hover:bg-surfaceAlt transition">Cancelar</a>
+        <div class="flex flex-col sm:flex-row-reverse gap-3 pt-5 mt-2 border-t border-line">
+            <button type="submit" class="btn btn-primary w-full sm:w-auto sm:min-w-[160px]">Guardar</button>
+            <a href="{{ route('categorias.index') }}" class="btn btn-secondary w-full sm:w-auto">Cancelar</a>
         </div>
     </form>
 </x-form-card>

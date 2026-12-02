@@ -3,64 +3,104 @@
 @section('title', 'Usuarios')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
-    <p class="text-sm text-muted">{{ $usuarios->count() }} usuarios registrados</p>
-    <a href="{{ route('usuarios.create') }}"
-       class="inline-flex items-center gap-1.5 bg-primary text-white font-semibold px-4 py-2.5 rounded-xl hover:bg-primaryDark shadow-soft transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+    <p class="text-sm text-muted"><span class="font-bold text-ink">{{ $usuarios->count() }}</span> usuarios registrados</p>
+    <a href="{{ route('usuarios.create') }}" class="btn btn-primary w-full sm:w-auto">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         Nuevo usuario
     </a>
 </div>
 
-<div class="bg-white rounded-2xl border border-[#E4D8CB]/70 shadow-soft overflow-hidden">
-    <table class="w-full text-sm">
-        <thead class="bg-surfaceAlt/70 text-left text-xs uppercase tracking-wide text-muted">
-            <tr>
-                <th class="px-5 py-3 font-semibold">Nombre</th>
-                <th class="px-5 py-3 font-semibold">Usuario</th>
-                <th class="px-5 py-3 font-semibold">Rol</th>
-                <th class="px-5 py-3 font-semibold">Estado</th>
-                <th class="px-5 py-3 font-semibold text-right">Acciones</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-[#F3EBE2]">
-            @forelse ($usuarios as $usuario)
-                <tr class="hover:bg-surfaceAlt/40 transition {{ ! $usuario->activo ? 'opacity-50' : '' }}">
-                    <td class="px-5 py-3.5">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">
-                                {{ strtoupper(substr($usuario->nombre, 0, 1)) }}
-                            </span>
-                            <span class="font-semibold">{{ $usuario->nombre }}</span>
-                        </div>
-                    </td>
-                    <td class="px-5 py-3.5 text-muted">{{ $usuario->usuario }}</td>
-                    <td class="px-5 py-3.5">
-                        <x-status-badge :label="$usuario->rol->nombre" tone="{{ $usuario->rol->nombre === 'ADMINISTRADOR' ? 'amber' : 'blue' }}" />
-                    </td>
-                    <td class="px-5 py-3.5">
-                        @if ($usuario->activo)
-                            <x-status-badge label="Activo" tone="green" />
-                        @else
-                            <x-status-badge label="Inactivo" tone="muted" />
-                        @endif
-                    </td>
-                    <td class="px-5 py-3.5 text-right space-x-4">
-                        <a href="{{ route('usuarios.edit', $usuario) }}" class="text-primary font-semibold hover:underline">Editar</a>
-                        @if ($usuario->id !== auth()->id() && $usuario->activo)
-                            <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST" class="inline"
-                                  onsubmit="return confirm('¿Desactivar este usuario?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-[#B23A2E] font-semibold hover:underline">Desactivar</button>
-                            </form>
-                        @endif
-                    </td>
+<div class="card overflow-hidden">
+    {{-- Tabla (tablet / escritorio) --}}
+    <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="table-head">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones</th>
                 </tr>
-            @empty
-                <tr><td colspan="5" class="px-5 py-10 text-center text-muted">Aún no hay usuarios.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody class="table-body">
+                @forelse ($usuarios as $usuario)
+                    <tr class="hover:bg-surfaceAlt/40 transition {{ ! $usuario->activo ? 'opacity-50' : '' }}">
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0">
+                                    {{ strtoupper(substr($usuario->nombre, 0, 1)) }}
+                                </span>
+                                <span class="font-semibold">{{ $usuario->nombre }}</span>
+                            </div>
+                        </td>
+                        <td class="text-muted">{{ $usuario->usuario }}</td>
+                        <td>
+                            <x-status-badge :label="$usuario->rol->nombre" tone="{{ $usuario->rol->nombre === 'ADMINISTRADOR' ? 'amber' : 'blue' }}" />
+                        </td>
+                        <td>
+                            @if ($usuario->activo)
+                                <x-status-badge label="Activo" tone="green" />
+                            @else
+                                <x-status-badge label="Inactivo" tone="muted" />
+                            @endif
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <a href="{{ route('usuarios.edit', $usuario) }}" class="link-action text-primary hover:bg-primary/10">Editar</a>
+                            @if ($usuario->id !== auth()->id() && $usuario->activo)
+                                <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST" class="inline"
+                                      onsubmit="return confirm('¿Desactivar este usuario?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="link-action text-danger hover:bg-danger/10">Desactivar</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="!py-12 text-center text-muted">Aún no hay usuarios.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- Lista (móvil) --}}
+    <ul class="md:hidden divide-y divide-surfaceAlt">
+        @forelse ($usuarios as $usuario)
+            <li class="p-4 {{ ! $usuario->activo ? 'bg-surfaceAlt/40' : '' }}">
+                <div class="flex items-center gap-3 {{ ! $usuario->activo ? 'opacity-60' : '' }}">
+                    <span class="w-11 h-11 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0">
+                        {{ strtoupper(substr($usuario->nombre, 0, 1)) }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold truncate">{{ $usuario->nombre }}</p>
+                        <p class="text-xs text-muted truncate">{{ $usuario->usuario }}</p>
+                    </div>
+                </div>
+                <div class="mt-2.5 flex flex-wrap gap-1.5 {{ ! $usuario->activo ? 'opacity-60' : '' }}">
+                    <x-status-badge :label="$usuario->rol->nombre" tone="{{ $usuario->rol->nombre === 'ADMINISTRADOR' ? 'amber' : 'blue' }}" />
+                    @if ($usuario->activo)
+                        <x-status-badge label="Activo" tone="green" />
+                    @else
+                        <x-status-badge label="Inactivo" tone="muted" />
+                    @endif
+                </div>
+                <div class="mt-3 grid {{ $usuario->id !== auth()->id() && $usuario->activo ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                    <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-secondary">Editar</a>
+                    @if ($usuario->id !== auth()->id() && $usuario->activo)
+                        <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST"
+                              onsubmit="return confirm('¿Desactivar este usuario?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn w-full bg-danger/10 text-danger hover:bg-danger/15">Desactivar</button>
+                        </form>
+                    @endif
+                </div>
+            </li>
+        @empty
+            <li class="px-5 py-12 text-center text-sm text-muted">Aún no hay usuarios.</li>
+        @endforelse
+    </ul>
 </div>
 @endsection
